@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel de Avaliação — Comitê de IA</title>
+<style>
+  :root{
+    --bg:#F5F5F8; --bg-panel:#FFFFFF; --bg-card:#FBFBFD;
+    --deep:#2F3075; --mid:#564585; --soft:#7A87B1; --soft-bg:#EEEEF6;
+    --text:#26254A; --text-dim:#6B6A8C; --line:#E1E1EC;
+    --good:#3FAE6A; --warn:#D99A2B; --low:#D65B5B;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:'Poppins','Axiforma',-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px;margin:0 auto;padding:32px 20px 80px;}
+
+  header{position:relative;padding:30px 26px 28px;border-radius:18px;overflow:hidden;
+    background:linear-gradient(120deg,var(--deep),var(--mid));color:#fff;margin-bottom:26px;
+    box-shadow:0 10px 30px -12px rgba(47,48,117,.45);}
+  .hexrow{position:absolute;top:-10px;right:-10px;bottom:-10px;width:280px;opacity:.22;pointer-events:none;}
+  header h1{margin:0 0 6px;font-weight:800;font-size:24px;}
+  header p{margin:0;color:#E5E4F5;font-size:14px;max-width:640px;line-height:1.55;}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;color:#C9CBEF;font-size:12px;font-weight:700;
+    letter-spacing:1.6px;text-transform:uppercase;margin-bottom:10px;}
+  .eyebrow svg{width:12px;height:12px;}
+  .conn{position:absolute;top:16px;right:20px;font-size:11px;font-weight:700;padding:5px 12px;border-radius:999px;
+    background:rgba(255,255,255,.15);color:#fff;display:flex;align-items:center;gap:6px;}
+  .conn .dot{width:7px;height:7px;border-radius:50%;background:#8FE3A8;}
+  .conn.off .dot{background:#EB8383;}
+
+  .setup-banner{background:#FFF3EE;border:1px solid #F3C7A8;color:#7A3A10;font-size:13px;border-radius:12px;
+    padding:14px 16px;margin-bottom:22px;line-height:1.6;}
+  .setup-banner code{background:#fff;padding:1px 6px;border-radius:5px;border:1px solid #F0D8A0;}
+
+  .select-card{background:var(--bg-panel);border:1px solid var(--line);border-radius:16px;padding:28px;
+    box-shadow:0 4px 20px -12px rgba(47,48,117,.3);}
+  .select-card h2{margin:0 0 6px;font-size:18px;}
+  .select-card p{margin:0 0 18px;color:var(--text-dim);font-size:13.5px;}
+  .name-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px;}
+  .name-btn{background:var(--soft-bg);border:1.5px solid var(--line);color:var(--text);border-radius:12px;
+    padding:18px 10px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;text-align:center;
+    transition:.15s ease;}
+  .name-btn:hover{border-color:var(--deep);background:#E3E3F5;transform:translateY(-1px);}
+  .fac-divider{display:flex;align-items:center;gap:10px;margin:18px 0 14px;color:var(--text-dim);font-size:11.5px;
+    text-transform:uppercase;letter-spacing:1px;}
+  .fac-divider::before,.fac-divider::after{content:'';flex:1;height:1px;background:var(--line);}
+  .fac-btn{width:100%;background:var(--deep);color:#fff;border:none;border-radius:12px;padding:14px;
+    font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;}
+  .fac-btn:hover{background:#25255f;}
+  .fac-note{font-size:11.5px;color:var(--text-dim);margin-top:8px;line-height:1.5;}
+
+  .whoami{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:20px;
+    background:var(--bg-panel);border:1px solid var(--line);border-radius:12px;padding:12px 18px;}
+  .whoami .tag{font-size:13px;color:var(--text-dim);}
+  .whoami .tag b{color:var(--deep);}
+  .link-btn{background:none;border:1px solid var(--line);color:var(--text-dim);padding:6px 12px;border-radius:8px;
+    font-size:12px;cursor:pointer;font-family:inherit;}
+  .link-btn:hover{border-color:var(--deep);color:var(--deep);}
+
+  .priv-note{display:flex;gap:10px;background:#EEF6EF;border:1px solid #C7E4CB;color:#2E6B3E;font-size:12.5px;
+    border-radius:10px;padding:11px 14px;margin-bottom:18px;line-height:1.5;}
+
+  .team-card{background:var(--bg-panel);border:1px solid var(--line);border-radius:14px;padding:18px 18px 14px;
+    margin-bottom:16px;box-shadow:0 2px 14px -10px rgba(47,48,117,.25);}
+  .team-card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap;}
+  .team-card-head .tname{font-weight:800;font-size:16px;}
+  .status-pill{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;}
+  .status-pill.done{background:#E4F5E8;color:var(--good);}
+  .status-pill.pending{background:#FFF1DB;color:var(--warn);}
+  .subscore{font-size:18px;font-weight:800;}
+
+  .crit{margin-bottom:11px;}
+  .crit-top{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px;}
+  .crit-top .name{color:var(--text);}
+  .crit-top .weight{color:var(--text-dim);}
+  .crit-row{display:flex;align-items:center;gap:10px;}
+  input[type=range]{flex:1;-webkit-appearance:none;height:5px;border-radius:3px;background:var(--line);outline:none;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+    background:var(--deep);cursor:pointer;border:2px solid #fff;box-shadow:0 0 0 1px var(--deep);}
+  input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--deep);
+    cursor:pointer;border:2px solid #fff;}
+  input.num-input{width:50px;text-align:center;font-weight:700;font-size:13.5px;color:var(--deep);
+    border:1px solid var(--line);border-radius:7px;padding:5px 2px;font-family:inherit;background:var(--bg-card);}
+  input.num-input:focus{outline:none;border-color:var(--deep);}
+  input.num-input::placeholder{color:#C3C2D8;}
+
+  .save-flag{font-size:11px;color:var(--good);opacity:0;transition:opacity .3s;margin-left:4px;white-space:nowrap;}
+  .save-flag.show{opacity:1;}
+  .save-flag.err{color:var(--low);}
+
+  .criteria-legend{background:var(--bg-panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;
+    margin-bottom:16px;font-size:12px;color:var(--text-dim);}
+  .criteria-legend b{color:var(--text);}
+  .tie-note{display:flex;gap:10px;background:#FFF7E6;border:1px solid #F0D8A0;color:#7A5A10;font-size:12.5px;
+    border-radius:10px;padding:11px 14px;margin-bottom:16px;line-height:1.5;}
+  .rank-item{display:grid;grid-template-columns:36px 1fr 90px;align-items:center;gap:16px;
+    background:var(--bg-panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px;
+    box-shadow:0 2px 12px -8px rgba(47,48,117,.2);}
+  .rank-num{font-weight:800;font-size:18px;color:var(--soft);}
+  .rank-item.first{border-color:var(--deep);}
+  .rank-item.first .rank-num{color:var(--deep);}
+  .rank-body .name{font-weight:700;font-size:15px;margin-bottom:6px;}
+  .bar-bg{height:8px;background:var(--soft-bg);border-radius:5px;overflow:hidden;}
+  .bar-fill{height:100%;background:linear-gradient(90deg,var(--soft),var(--deep));border-radius:5px;transition:width .4s ease;}
+  .rank-score{text-align:right;font-size:22px;font-weight:800;color:var(--deep);}
+  .breakdown{font-size:11.5px;color:var(--text-dim);margin-top:4px;}
+  .tie-tag{display:inline-block;margin-left:8px;font-size:10.5px;font-weight:700;color:#7A5A10;
+    background:#FFF1CE;border-radius:6px;padding:2px 7px;vertical-align:middle;}
+  .refresh-btn{background:none;border:1px solid var(--line);color:var(--deep);padding:8px 16px;border-radius:8px;
+    font-size:12.5px;cursor:pointer;font-family:inherit;font-weight:600;margin-bottom:16px;}
+  .refresh-btn:hover{border-color:var(--deep);background:var(--soft-bg);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg class="hexrow" viewBox="0 0 280 220"><g fill="none" stroke="#fff" stroke-width="2">
+      <polygon points="60,10 100,32 100,76 60,98 20,76 20,32"/>
+      <polygon points="140,50 180,72 180,116 140,138 100,116 100,72"/>
+      <polygon points="230,10 270,32 270,76 230,98 190,76 190,32"/>
+      <polygon points="60,110 100,132 100,176 60,198 20,176 20,132"/>
+      <polygon points="140,150 180,172 180,216 140,238 100,216 100,172"/>
+    </g></svg>
+    <div class="conn off" id="connBadge"><span class="dot"></span><span id="connText">verificando conexão…</span></div>
+    <div class="eyebrow"><svg viewBox="0 0 24 24" fill="#C9CBEF"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7"/></svg>Encerramento · Comitê de IA · Grupo Nexxus</div>
+    <h1>Painel de Avaliação dos Projetos</h1>
+    <p>4 equipes, 5 avaliadores. Cada avaliador vê e edita apenas as próprias notas. Os dados ficam salvos numa planilha Google — funcionam mesmo abrindo este arquivo direto no navegador.</p>
+  </header>
+
+  <div id="setupBanner" class="setup-banner" style="display:none;">
+    ⚠️ Este painel ainda não está conectado à planilha. Abra o arquivo <code>painel-avaliacao-sheets.html</code> em um editor de texto, encontre a linha <code>const API_URL = "COLOQUE_AQUI_A_URL_DO_APPS_SCRIPT";</code> perto do início do <code>&lt;script&gt;</code>, e cole ali a URL do seu Web App do Apps Script (veja as instruções que a Thainá recebeu junto com este arquivo).
+  </div>
+
+  <div id="app"></div>
+</div>
+
+<script>
+// ⚠️ COLE AQUI A URL DO SEU WEB APP DO APPS SCRIPT (termina em /exec)
+const API_URL = "https://script.google.com/macros/s/AKfycbzGxaIp2-WR-0WDKLqVy-bMKwdEjpkzrQlLU5Xoo6f7F0nf_dbSGLZQyQ-jmTJ-YfNW/exec";
+
+const CRITERIA = [
+  {key:'problema', name:'Clareza do problema resolvido', weight:0.20},
+  {key:'funcional', name:'Funcionalidade / execução técnica', weight:0.25},
+  {key:'ia', name:'Uso apropriado de IA', weight:0.15},
+  {key:'impacto', name:'Impacto / valor de negócio', weight:0.20},
+  {key:'viabilidade', name:'Viabilidade de continuidade', weight:0.10},
+  {key:'apresentacao', name:'Apresentação e clareza', weight:0.10},
+];
+
+const EVALUATORS = [
+  {id:'edler', name:'Edler'},
+  {id:'felipe', name:'Felipe'},
+  {id:'iza', name:'Iza'},
+  {id:'pedro', name:'Pedro'},
+  {id:'thaina', name:'Thainá'},
+];
+
+const DEFAULT_TEAMS = {
+  equipe1: 'Equipe 1 — Estrutura do Comitê',
+  equipe2: 'Equipe 2 — ComunicAÍ',
+  equipe3: 'Equipe 3 — NexxIA',
+  equipe4: 'Equipe 4',
+};
+const TEAM_IDS = Object.keys(DEFAULT_TEAMS);
+const FAC_CODE = 'nexxus2026';
+
+let teamsMeta = {...DEFAULT_TEAMS};
+let currentUser = null;
+const scoreCache = {};
+
+function apiReady(){ return API_URL && API_URL.indexOf('COLOQUE_AQUI') === -1; }
+
+async function apiCall(params){
+  const url = API_URL + '?' + new URLSearchParams(params).toString();
+  const res = await fetch(url);
+  if(!res.ok) throw new Error('Falha na requisição: ' + res.status);
+  return res.json();
+}
+
+function clampScore(v){
+  v = Number(v);
+  if(isNaN(v)) return null;
+  return Math.min(10, Math.max(1, Math.round(v*10)/10));
+}
+
+async function loadTeamsMeta(){
+  if(!apiReady()) return;
+  try{
+    const data = await apiCall({action:'getTeams'});
+    if(data && !data.error) teamsMeta = {...DEFAULT_TEAMS, ...data};
+  }catch(e){ console.error('Erro ao carregar equipes', e); }
+}
+async function saveTeamName(teamId, name){
+  if(!apiReady()) return;
+  try{ await apiCall({action:'saveTeamName', teamId, name}); }
+  catch(e){ console.error('Erro ao salvar nome da equipe', e); }
+}
+
+async function loadScore(evaluatorId, teamId){
+  if(!scoreCache[evaluatorId]) scoreCache[evaluatorId] = {};
+  if(scoreCache[evaluatorId][teamId]) return scoreCache[evaluatorId][teamId];
+  let scores = {};
+  if(apiReady()){
+    try{
+      const data = await apiCall({action:'getScore', evaluatorId, teamId});
+      if(data && !data.error) scores = data;
+    }catch(e){ console.error('Erro ao carregar notas', e); }
+  }
+  scoreCache[evaluatorId][teamId] = scores;
+  return scores;
+}
+async function saveScore(evaluatorId, teamId){
+  const scores = scoreCache[evaluatorId][teamId];
+  if(!apiReady()) return {ok:false};
+  try{
+    await apiCall({action:'saveScore', evaluatorId, teamId, scores: JSON.stringify(scores)});
+    return {ok:true};
+  }catch(e){ console.error('Erro ao salvar nota', e); return {ok:false}; }
+}
+
+function isComplete(scores){ return CRITERIA.every(c => typeof scores[c.key] === 'number'); }
+function weightedScore(scores){ let t=0; CRITERIA.forEach(c=>t+=(Number(scores[c.key])||0)*c.weight); return t; }
+function rawSum(scores){ let t=0; CRITERIA.forEach(c=>t+=(Number(scores[c.key])||0)); return t; }
+
+function el(tag, attrs={}, children=[]){
+  const e = document.createElement(tag);
+  Object.entries(attrs).forEach(([k,v])=>{
+    if(k === 'class') e.className = v;
+    else if(k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if(v !== null && v !== undefined) e.setAttribute(k, v);
+  });
+  (Array.isArray(children)?children:[children]).forEach(c=>{
+    if(typeof c === 'string') e.appendChild(document.createTextNode(c));
+    else if(c) e.appendChild(c);
+  });
+  return e;
+}
+function scoreColor(v){ if(v>=8) return 'var(--good)'; if(v>=5) return 'var(--warn)'; return 'var(--low)'; }
+
+const app = document.getElementById('app');
+
+function renderSelectScreen(){
+  app.innerHTML = '';
+  const card = el('div', {class:'select-card'});
+  card.appendChild(el('h2', {}, 'Quem está avaliando?'));
+  card.appendChild(el('p', {}, 'Escolha seu nome para abrir sua avaliação. Suas notas ficam privadas — só você as vê e edita.'));
+
+  const grid = el('div', {class:'name-grid'});
+  EVALUATORS.forEach(ev=>{
+    grid.appendChild(el('button', {class:'name-btn', onclick: ()=>{ currentUser = ev.id; renderEvaluateScreen(); }}, ev.name));
+  });
+  card.appendChild(grid);
+
+  card.appendChild(el('div', {class:'fac-divider'}, 'Facilitação'));
+  const facBtn = el('button', {class:'fac-btn', onclick: async ()=>{
+    currentUser = 'FACILITATOR';
+    await renderResultsScreen();
+  }}, 'Ver resultado consolidado (facilitação)');
+  card.appendChild(facBtn);
+
+  app.appendChild(card);
+}
+
+async function renderEvaluateScreen(){
+  app.innerHTML = '';
+  const userName = EVALUATORS.find(e=>e.id===currentUser).name;
+
+  app.appendChild(el('div', {class:'whoami'}, [
+    el('div', {class:'tag'}, ['Avaliando como ', el('b', {}, userName)]),
+    el('button', {class:'link-btn', onclick: renderSelectScreen}, 'Trocar avaliador'),
+  ]));
+  app.appendChild(el('div', {class:'priv-note'}, '🔒 Estas notas são só suas. Nenhum outro avaliador vê o que você digitar aqui.'));
+
+  for(const teamId of TEAM_IDS){
+    const scores = await loadScore(currentUser, teamId);
+    const card = el('div', {class:'team-card'});
+    const sub = weightedScore(scores);
+    const complete = isComplete(scores);
+
+    const head = el('div', {class:'team-card-head'}, [
+      el('div', {class:'tname'}, teamsMeta[teamId]),
+      el('div', {style:'display:flex;align-items:center;gap:10px;'}, [
+        el('span', {class:'status-pill '+(complete?'done':'pending')}, complete ? 'Avaliado' : 'Pendente'),
+        el('span', {class:'subscore', id:'sub-'+teamId, style:`color:${scoreColor(sub)}`}, complete ? sub.toFixed(2) : '—'),
+      ]),
+    ]);
+    card.appendChild(head);
+
+    CRITERIA.forEach(c=>{
+      const val = scores[c.key];
+      const critWrap = el('div', {class:'crit'});
+      critWrap.appendChild(el('div', {class:'crit-top'}, [
+        el('span', {class:'name'}, c.name),
+        el('span', {class:'weight'}, (c.weight*100).toFixed(0)+'%'),
+      ]));
+      const range = el('input', {type:'range', min:'1', max:'10', step:'0.5', value: val!=null?String(val):'5'});
+      const numInput = el('input', {type:'number', class:'num-input', min:'1', max:'10', step:'0.5',
+        placeholder:'—', value: val!=null?String(val):''});
+      const flag = el('span', {class:'save-flag'}, '✓ salvo');
+
+      async function applyChange(raw){
+        const v = clampScore(raw);
+        if(v === null) return;
+        scores[c.key] = v;
+        range.value = String(v);
+        numInput.value = String(v);
+        flag.textContent = 'salvando…';
+        flag.classList.remove('err');
+        flag.classList.add('show');
+        const result = await saveScore(currentUser, teamId);
+        flag.textContent = result.ok ? '✓ salvo' : '⚠ não salvou — verifique a conexão';
+        flag.classList.toggle('err', !result.ok);
+        if(result.ok) setTimeout(()=>flag.classList.remove('show'), 1400);
+
+        const newSub = weightedScore(scores);
+        const newComplete = isComplete(scores);
+        document.getElementById('sub-'+teamId).textContent = newComplete ? newSub.toFixed(2) : '—';
+        document.getElementById('sub-'+teamId).style.color = scoreColor(newSub);
+        head.querySelector('.status-pill').textContent = newComplete ? 'Avaliado' : 'Pendente';
+        head.querySelector('.status-pill').className = 'status-pill '+(newComplete?'done':'pending');
+      }
+      range.addEventListener('change', (e)=> applyChange(e.target.value));
+      numInput.addEventListener('blur', (e)=> applyChange(e.target.value));
+      numInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ applyChange(e.target.value); e.target.blur(); }});
+
+      critWrap.appendChild(el('div', {class:'crit-row'}, [range, numInput, flag]));
+      card.appendChild(critWrap);
+    });
+
+    app.appendChild(card);
+  }
+}
+
+function compareTeams(a, b){
+  if(Math.abs(a.avg - b.avg) > 0.005) return b.avg - a.avg;
+  if(Math.abs(a.avgScores.funcional - b.avgScores.funcional) > 0.005) return b.avgScores.funcional - a.avgScores.funcional;
+  if(Math.abs(a.avgScores.impacto - b.avgScores.impacto) > 0.005) return b.avgScores.impacto - a.avgScores.impacto;
+  return b.avgRawSum - a.avgRawSum;
+}
+
+async function renderResultsScreen(){
+  app.innerHTML = '';
+  app.appendChild(el('div', {class:'whoami'}, [
+    el('div', {class:'tag'}, ['Painel da ', el('b', {}, 'Facilitação')]),
+    el('button', {class:'link-btn', onclick: renderSelectScreen}, 'Sair'),
+  ]));
+
+  app.appendChild(el('div', {class:'criteria-legend'}, [
+    el('b',{},'Critério de desempate'), ' — se duas ou mais equipes empatarem na nota final: 1) maior nota em ',
+    el('b',{},'Funcionalidade / execução técnica'), '; 2) persistindo, maior nota em ',
+    el('b',{},'Impacto / valor de negócio'), '; 3) persistindo ainda, maior soma bruta das seis notas.'
+  ]));
+
+  const resultsBody = el('div', {id:'resultsBody'});
+  app.appendChild(el('button', {class:'refresh-btn', onclick: refreshResults}, '↻ Atualizar notas dos avaliadores'));
+  app.appendChild(resultsBody);
+
+  const teamEditCard = el('div', {class:'select-card', style:'margin-top:24px;'});
+  teamEditCard.appendChild(el('h2', {}, 'Nomes das equipes'));
+  const teamEditGrid = el('div', {style:'display:flex;flex-direction:column;gap:10px;'});
+  TEAM_IDS.forEach(teamId=>{
+    const input = el('input', {class:'num-input', style:'width:100%;text-align:left;font-weight:700;', value:teamsMeta[teamId]});
+    input.addEventListener('blur', async (e)=>{ teamsMeta[teamId] = e.target.value; await saveTeamName(teamId, e.target.value); refreshResults(); });
+    teamEditGrid.appendChild(input);
+  });
+  teamEditCard.appendChild(teamEditGrid);
+  app.appendChild(teamEditCard);
+
+  await refreshResults();
+}
+
+async function refreshResults(){
+  const body = document.getElementById('resultsBody');
+  if(!body) return;
+  body.innerHTML = '<p style="color:var(--text-dim);font-size:13px;">Carregando notas...</p>';
+
+  let allRows = [];
+  if(apiReady()){
+    try{
+      const data = await apiCall({action:'getAllScores', code: FAC_CODE});
+      if(Array.isArray(data)) allRows = data;
+    }catch(e){ console.error('Erro ao carregar resultados', e); }
+  }
+
+  const byTeamEval = {};
+  allRows.forEach(r=>{
+    if(!byTeamEval[r.teamId]) byTeamEval[r.teamId] = {};
+    byTeamEval[r.teamId][r.evaluatorId] = r.scores;
+  });
+
+  const teamResults = TEAM_IDS.map(teamId=>{
+    const perEvaluator = EVALUATORS.map(ev=>{
+      const scores = (byTeamEval[teamId] && byTeamEval[teamId][ev.id]) || {};
+      return {name: ev.name, scores, complete: isComplete(scores)};
+    });
+    const completed = perEvaluator.filter(e=>e.complete);
+    const subs = completed.map(e=>weightedScore(e.scores));
+    const avg = subs.length ? subs.reduce((a,b)=>a+b,0)/subs.length : 0;
+    const avgScores = {};
+    CRITERIA.forEach(c=>{
+      const vals = completed.map(e=>Number(e.scores[c.key])||0);
+      avgScores[c.key] = vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : 0;
+    });
+    const avgRawSum = completed.length ? completed.reduce((a,e)=>a+rawSum(e.scores),0)/completed.length : 0;
+    return {name:teamsMeta[teamId], avg, avgScores, avgRawSum, perEvaluator, completedCount:completed.length};
+  });
+
+  teamResults.sort(compareTeams);
+  const maxAvg = Math.max(...teamResults.map(r=>r.avg), 1);
+  const rounded = teamResults.map(r=>r.avg.toFixed(2));
+  const tieGroups = {};
+  rounded.forEach((v,i)=>{ tieGroups[v]=tieGroups[v]||[]; tieGroups[v].push(i); });
+  const hasTie = Object.values(tieGroups).some(g=>g.length>1);
+
+  body.innerHTML = '';
+  if(hasTie){
+    body.appendChild(el('div', {class:'tie-note'}, '⚖️ Empate detectado na nota final — a ordem abaixo já aplica o critério de desempate.'));
+  }
+  teamResults.forEach((r,i)=>{
+    const breakdown = r.perEvaluator.map(e => `${e.name}: ${e.complete ? weightedScore(e.scores).toFixed(2) : 'pendente'}`).join('  ·  ');
+    const tieKey = r.avg.toFixed(2);
+    const wasTied = tieGroups[tieKey] && tieGroups[tieKey].length>1;
+    const nameNode = el('div', {class:'name'}, [
+      r.name + (r.completedCount < EVALUATORS.length ? `  (${r.completedCount}/${EVALUATORS.length} avaliaram)` : ''),
+      wasTied ? el('span', {class:'tie-tag'}, 'desempate aplicado') : null,
+    ]);
+    body.appendChild(el('div', {class:'rank-item'+(i===0?' first':'')}, [
+      el('div', {class:'rank-num'}, '#'+(i+1)),
+      el('div', {class:'rank-body'}, [
+        nameNode,
+        el('div', {class:'bar-bg'}, el('div', {class:'bar-fill', style:`width:${(r.avg/maxAvg*100).toFixed(1)}%`})),
+        el('div', {class:'breakdown'}, breakdown),
+      ]),
+      el('div', {class:'rank-score'}, r.avg.toFixed(2)),
+    ]));
+  });
+}
+
+async function checkConnection(){
+  const badge = document.getElementById('connBadge');
+  const text = document.getElementById('connText');
+  if(!apiReady()){
+    badge.classList.add('off');
+    text.textContent = 'não conectado à planilha';
+    document.getElementById('setupBanner').style.display = 'block';
+    return false;
+  }
+  try{
+    const data = await apiCall({action:'getTeams'});
+    if(data && !data.error){
+      badge.classList.remove('off');
+      text.textContent = 'conectado à planilha';
+      return true;
+    }
+    throw new Error(data.error || 'resposta inválida');
+  }catch(e){
+    badge.classList.add('off');
+    text.textContent = 'erro de conexão';
+    document.getElementById('setupBanner').style.display = 'block';
+    return false;
+  }
+}
+
+(async function init(){
+  const ok = await checkConnection();
+  if(ok) await loadTeamsMeta();
+  renderSelectScreen();
+})();
+</script>
+</body>
+</html>
